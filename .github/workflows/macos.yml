@@ -1,0 +1,27 @@
+name: macos
+on:
+  push:
+    branches: [macos]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust tests (core library, including the macOS drive code)
+        run: cargo test --lib --no-default-features
+      - name: Build the app
+        run: macos/build-app.sh
+      - name: Check the bundle
+        run: |
+          file dist/OxiBoot.app/Contents/MacOS/OxiBoot
+          lipo -archs dist/OxiBoot.app/Contents/MacOS/OxiBoot
+          codesign -dv dist/OxiBoot.app 2>&1 | head -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OxiBoot-macos
+          path: |
+            dist/OxiBoot-*-macos.dmg
+            dist/OxiBoot-*-macos.zip

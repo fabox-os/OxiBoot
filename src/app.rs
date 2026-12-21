@@ -1,13 +1,13 @@
 //! egui front-end: a three-card "forge" layout (target, source, options) with a
 //! docked action bar. Logic (jobs, hashing, device refresh) lives in the other modules.
 
-use crate::device::{self, Device};
-use crate::hash::{self, Hashes};
-use crate::i18n::{I18n, K, LANGS};
-use crate::image::{self, ImageInfo};
-use crate::job::{Event, FsType, Job, PartScheme, Target};
-use crate::worker::cluster_choices;
-use crate::runner::{self, Running};
+use oxiboot_core::device::{self, Device};
+use oxiboot_core::hash::{self, Hashes};
+use oxiboot_core::i18n::{I18n, K, LANGS};
+use oxiboot_core::image::{self, ImageInfo};
+use oxiboot_core::job::{Event, FsType, Job, PartScheme, Target};
+use oxiboot_core::worker::cluster_choices;
+use oxiboot_core::runner::{self, Running};
 use crate::theme::{self, chip, chip_icon, primary_button, step_title, steel_card, BtnKind, Icon};
 use eframe::egui::{self, vec2, Color32, RichText, Shape};
 use std::path::Path;
@@ -118,7 +118,11 @@ impl OxiBootApp {
         };
         a.log("OxiBoot (Rust/egui)");
         if !runner::is_root() {
-            a.log("Running unprivileged: writes will ask for authentication (pkexec).");
+            a.log(if cfg!(windows) {
+                "Not running as administrator: writes will ask for permission (UAC)."
+            } else {
+                "Running unprivileged: writes will ask for authentication (pkexec)."
+            });
         }
         a.rescan();
         a
@@ -181,7 +185,10 @@ impl OxiBootApp {
     }
 
     fn start_job(&mut self, job: Job, ctx: &egui::Context) {
-        match runner::start(&job, ctx.clone()) {
+        match runner::start(&job, {
+            let c = ctx.clone();
+            std::sync::Arc::new(move || c.request_repaint())
+        }) {
             Ok(r) => {
                 self.running = Some(r);
                 self.progress = None;
@@ -491,7 +498,7 @@ impl OxiBootApp {
 
                         ui.label(self.i18n.t(K::FileSystem));
                         ui.horizontal_wrapped(|ui| {
-                            for f in FsType::ALL {
+                            for f in FsType::ALL.into_iter().filter(|f| f.supported()) {
                                 if ui.selectable_value(&mut self.fs, f, f.name()).changed() {
                                     if !cluster_choices(f).contains(&self.cluster) {
                                         self.cluster = 0;
@@ -621,7 +628,7 @@ impl OxiBootApp {
                     Some(_) => self.i18n.native_name().to_string(),
                 };
                 theme::combo(ui, "lang", Icon::Globe, &current, 340.0, |ui| {
-                    let auto = format!("{} – {}", self.i18n.t(K::AutoLang), crate::i18n::detect_name());
+                    let auto = format!("{} – {}", self.i18n.t(K::AutoLang), oxiboot_core::i18n::detect_name());
                     if ui.selectable_label(self.i18n.choice.is_none(), auto).clicked() {
                         pick = Some(None);
                     }

@@ -32,6 +32,16 @@ impl FsType {
         FsType::Ext4,
         FsType::Btrfs,
     ];
+    /// File systems this build can create (Windows: FAT32, exFAT, NTFS; macOS: FAT32, exFAT).
+    pub fn supported(self) -> bool {
+        if cfg!(windows) {
+            matches!(self, FsType::Fat32 | FsType::ExFat | FsType::Ntfs)
+        } else if cfg!(target_os = "macos") {
+            matches!(self, FsType::Fat32 | FsType::ExFat)
+        } else {
+            true
+        }
+    }
     pub fn name(self) -> &'static str {
         match self {
             FsType::Fat32 => "FAT32",

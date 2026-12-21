@@ -85,7 +85,12 @@ pub fn run_stdio() -> i32 {
         });
     }
 
-    match run_job(&job, &cancel, &mut emit) {
+    finish(&job, &cancel, &mut emit)
+}
+
+/// Runs the job and reports the outcome as the terminal event. Returns the exit code.
+fn finish(job: &Job, cancel: &AtomicBool, emit: Emit) -> i32 {
+    match run_job(job, cancel, emit) {
         Ok(msg) => {
             emit(Event::Done(msg));
             0
@@ -99,6 +104,38 @@ pub fn run_stdio() -> i32 {
             1
         }
     }
+}
+
+/// File-based worker used for the Windows UAC relaunch (an elevated process cannot be
+/// given pipes): the job is read from `job_path`, events are appended to `events_path`
+/// as JSON lines, and the job is cancelled as soon as `cancel_path` exists.
+pub fn run_files(job_path: &str, events_path: &str, cancel_path: &str) -> i32 {
+    let events = std::sync::Mutex::new(OpenOptions::new().create(true).append(true).open(events_path).ok());
+    let mut emit = |e: Event| {
+        if let Some(f) = events.lock().unwrap().as_mut() {
+            let _ = writeln!(f, "{}", serde_json::to_string(&e).unwrap());
+            let _ = f.flush();
+        }
+    };
+    let job: Job = match std::fs::read_to_string(job_path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string())) {
+        Ok(j) => j,
+        Err(e) => {
+            emit(Event::Failed(format!("bad job: {e}")));
+            return 2;
+        }
+    };
+    let cancel = Arc::new(AtomicBool::new(false));
+    {
+        let (c, path) = (cancel.clone(), std::path::PathBuf::from(cancel_path));
+        std::thread::spawn(move || loop {
+            if path.exists() {
+                c.store(true, Ordering::Relaxed);
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        });
+    }
+    finish(&job, &cancel, &mut emit)
 }
 
 pub fn run_job(job: &Job, cancel: &AtomicBool, emit: Emit) -> Result<String> {
@@ -141,6 +178,11 @@ fn run_cmd(emit: Emit, prog: &str, args: &[&str], stdin: Option<&str>) -> Result
     let mut cmd = Command::new(prog);
     cmd.args(args).stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() });
     cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
     let mut child = cmd.spawn().map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             anyhow!("`{prog}` is not installed (install the package that provides it)")
@@ -163,15 +205,95 @@ fn run_cmd(emit: Emit, prog: &str, args: &[&str], stdin: Option<&str>) -> Result
     Ok(())
 }
 
+#[cfg(unix)]
 fn is_block(path: &str) -> bool {
     use std::os::unix::fs::FileTypeExt;
     std::fs::metadata(path).map(|m| m.file_type().is_block_device()).unwrap_or(false)
 }
 
-fn device_size(f: &mut File) -> Result<u64> {
+#[cfg(windows)]
+fn is_block(path: &str) -> bool {
+    crate::device_win::physical_number(path).is_some()
+}
+
+/// Size of an opened device or file. Windows physical drives cannot be sized by seeking.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn device_size(f: &mut File, _dev: &str) -> Result<u64> {
     Ok(f.seek(SeekFrom::End(0))?)
 }
 
+/// macOS raw disks report their size through ioctls (block size x block count).
+#[cfg(target_os = "macos")]
+fn device_size(f: &mut File, dev: &str) -> Result<u64> {
+    use std::os::fd::AsRawFd;
+    const DKIOCGETBLOCKSIZE: libc::c_ulong = 0x4004_6418;
+    const DKIOCGETBLOCKCOUNT: libc::c_ulong = 0x4008_6419;
+    if !is_block(dev) {
+        return Ok(f.seek(SeekFrom::End(0))?);
+    }
+    let (mut bs, mut bc) = (0u32, 0u64);
+    // SAFETY: valid fd; both requests write one integer of the documented size.
+    let ok = unsafe {
+        libc::ioctl(f.as_raw_fd(), DKIOCGETBLOCKSIZE, &mut bs as *mut u32) == 0
+            && libc::ioctl(f.as_raw_fd(), DKIOCGETBLOCKCOUNT, &mut bc as *mut u64) == 0
+    };
+    if !ok || bs == 0 || bc == 0 {
+        bail!("cannot determine the size of {dev}");
+    }
+    Ok(bs as u64 * bc)
+}
+
+#[cfg(windows)]
+fn device_size(f: &mut File, dev: &str) -> Result<u64> {
+    if is_block(dev) {
+        return device::enumerate(true)
+            .into_iter()
+            .find(|d| d.path == dev)
+            .map(|d| d.size)
+            .ok_or_else(|| anyhow!("cannot determine the size of {dev}"));
+    }
+    Ok(f.seek(SeekFrom::End(0))?)
+}
+
+/// Opens a device or image file. On Windows the share flags let other handles coexist.
+fn open_dev(dev: &str, read: bool, write: bool) -> std::io::Result<File> {
+    // macOS: the raw character device (/dev/rdiskN) is much faster than the buffered /dev/diskN.
+    #[cfg(target_os = "macos")]
+    let dev = &mac_raw_path(dev);
+    let mut o = OpenOptions::new();
+    o.read(read).write(write);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        o.share_mode(3); // FILE_SHARE_READ | FILE_SHARE_WRITE
+    }
+    o.open(dev)
+}
+
+/// `/dev/diskN` -> `/dev/rdiskN`; anything else is returned unchanged.
+pub fn mac_raw_path(dev: &str) -> String {
+    match dev.strip_prefix("/dev/disk") {
+        Some(rest) if !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()) => format!("/dev/rdisk{rest}"),
+        _ => dev.to_string(),
+    }
+}
+
+/// Raw disk I/O on Windows and macOS must be sector aligned: round the last chunk up (never past the end).
+fn padded_len(n: usize, pos: u64, size: u64, block_dev: bool) -> usize {
+    if cfg!(any(windows, target_os = "macos")) && block_dev {
+        let up = (n + 4095) & !4095;
+        up.min((size - pos) as usize).max(n)
+    } else {
+        n
+    }
+}
+
+#[cfg(windows)]
+fn ps(emit: Emit, script: &str) -> Result<()> {
+    run_cmd(emit, "powershell.exe", &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], None)
+}
+
+#[cfg(target_os = "linux")]
 fn unmount_all(dev: &str, emit: Emit) -> Result<()> {
     if !is_block(dev) {
         return Ok(());
@@ -185,6 +307,37 @@ fn unmount_all(dev: &str, emit: Emit) -> Result<()> {
     Ok(())
 }
 
+/// Windows refuses raw writes to a disk whose volumes are mounted, so the disk is cleared
+/// (partitions removed) first. It is about to be overwritten anyway.
+#[cfg(windows)]
+fn unmount_all(dev: &str, emit: Emit) -> Result<()> {
+    let Some(n) = crate::device_win::physical_number(dev) else { return Ok(()) };
+    emit(Event::Status("Preparing the disk".into()));
+    ps(
+        emit,
+        &format!(
+            "$ErrorActionPreference='SilentlyContinue'; Set-Disk -Number {n} -IsOffline $false; \
+             Set-Disk -Number {n} -IsReadOnly $false; \
+             Clear-Disk -Number {n} -RemoveData -RemoveOEM -Confirm:$false; Update-Disk -Number {n}"
+        ),
+    )
+}
+
+/// macOS: unmount every volume of the disk (forced, the disk is about to be overwritten).
+#[cfg(target_os = "macos")]
+fn unmount_all(dev: &str, emit: Emit) -> Result<()> {
+    if !is_block(dev) {
+        return Ok(());
+    }
+    run_cmd(emit, "/usr/sbin/diskutil", &["unmountDisk", "force", dev], None)
+}
+
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+fn unmount_all(_dev: &str, _emit: Emit) -> Result<()> {
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
 fn reread_partitions(dev: &str, emit: Emit) {
     if is_block(dev) {
         let _ = run_cmd(emit, "blockdev", &["--rereadpt", dev], None);
@@ -192,6 +345,17 @@ fn reread_partitions(dev: &str, emit: Emit) {
     }
 }
 
+#[cfg(windows)]
+fn reread_partitions(dev: &str, emit: Emit) {
+    if let Some(n) = crate::device_win::physical_number(dev) {
+        let _ = ps(emit, &format!("Update-Disk -Number {n}"));
+    }
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn reread_partitions(_dev: &str, _emit: Emit) {}
+
+#[cfg(target_os = "linux")]
 fn flush_cache(f: &File) {
     use std::os::fd::AsRawFd;
     // BLKFLSBUF: drop cached pages so read-back really hits the medium.
@@ -201,6 +365,9 @@ fn flush_cache(f: &File) {
         libc::posix_fadvise(f.as_raw_fd(), 0, 0, libc::POSIX_FADV_DONTNEED);
     }
 }
+
+#[cfg(not(target_os = "linux"))]
+fn flush_cache(_f: &File) {}
 
 /// Zero the final `n` bytes so an old backup GPT cannot resurrect.
 fn zero_tail(f: &mut File, size: u64, n: u64) -> Result<()> {
@@ -222,8 +389,9 @@ pub fn write_image(dev: &str, img: &str, verify: bool, cancel: &AtomicBool, emit
     )));
     unmount_all(dev, emit)?;
 
-    let mut out = OpenOptions::new().write(true).open(dev).with_context(|| format!("cannot open {dev}"))?;
-    let size = device_size(&mut out)?;
+    let mut out = open_dev(dev, false, true).with_context(|| format!("cannot open {dev}"))?;
+    let size = device_size(&mut out, dev)?;
+    let blk = is_block(dev);
     if info.compression == image::Compression::None && info.file_size > size {
         bail!("image ({}) is larger than the device ({})", device::human_size(info.file_size), device::human_size(size));
     }
@@ -248,7 +416,9 @@ pub fn write_image(dev: &str, img: &str, verify: bool, cancel: &AtomicBool, emit
         if written + n as u64 > size {
             bail!("image does not fit on the device ({})", device::human_size(size));
         }
-        out.write_all(&buf[..n])?;
+        let wn = padded_len(n, written, size, blk);
+        buf[n..wn].fill(0);
+        out.write_all(&buf[..wn])?;
         written += n as u64;
         th.progress(emit, counter.load(Ordering::Relaxed).min(info.file_size), info.file_size);
     }
@@ -260,7 +430,7 @@ pub fn write_image(dev: &str, img: &str, verify: bool, cancel: &AtomicBool, emit
         emit(Event::Status("Verifying".into()));
         flush_cache(&out);
         drop(out);
-        let mut dev_r = File::open(dev)?;
+        let mut dev_r = open_dev(dev, true, false).with_context(|| format!("cannot open {dev}"))?;
         let (mut reader, _) = image::open_reader(img)?;
         let (mut a, mut b) = (vec![0u8; BLOCK], vec![0u8; BLOCK]);
         let mut pos = 0u64;
@@ -271,7 +441,8 @@ pub fn write_image(dev: &str, img: &str, verify: bool, cancel: &AtomicBool, emit
             if n == 0 {
                 break;
             }
-            dev_r.read_exact(&mut b[..n])?;
+            let rn = padded_len(n, pos, size, blk);
+            dev_r.read_exact(&mut b[..rn])?;
             if a[..n] != b[..n] {
                 let off = a[..n].iter().zip(&b[..n]).position(|(x, y)| x != y).unwrap_or(0) as u64;
                 bail!("verification failed at byte offset {}", pos + off);
@@ -418,6 +589,7 @@ pub fn mkfs_command(fs: FsType, label: &str, cluster: u32, part: &str) -> Result
 }
 
 /// Power the drive off after writing (safe removal). Best effort: failure is logged only.
+#[cfg(target_os = "linux")]
 pub fn eject_device(dev: &str, emit: Emit) {
     if is_block(dev) {
         match run_cmd(emit, "udisksctl", &["power-off", "-b", dev], None) {
@@ -425,6 +597,19 @@ pub fn eject_device(dev: &str, emit: Emit) {
             Err(e) => emit(Event::Log(format!("Could not eject: {e}"))),
         }
     }
+}
+
+#[cfg(target_os = "macos")]
+pub fn eject_device(dev: &str, emit: Emit) {
+    match run_cmd(emit, "/usr/sbin/diskutil", &["eject", dev], None) {
+        Ok(()) => emit(Event::Log("Drive can now be safely removed".into())),
+        Err(e) => emit(Event::Log(format!("Could not eject: {e}"))),
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+pub fn eject_device(_dev: &str, emit: Emit) {
+    emit(Event::Log("Use the system's safe-removal option before unplugging the drive".into()));
 }
 
 pub fn partition_node(dev: &str) -> String {
@@ -435,6 +620,7 @@ pub fn partition_node(dev: &str) -> String {
     }
 }
 
+#[cfg(target_os = "linux")]
 pub fn format_device(
     dev: &str,
     scheme: PartScheme,
@@ -467,7 +653,7 @@ pub fn format_device(
     if !quick {
         emit(Event::Status("Zeroing partition".into()));
         let mut f = OpenOptions::new().write(true).open(&part)?;
-        let size = device_size(&mut f)?;
+        let size = device_size(&mut f, &part)?;
         f.seek(SeekFrom::Start(0))?;
         let z = vec![0u8; BLOCK];
         let (mut pos, mut th) = (0u64, Throttle::new());
@@ -491,14 +677,120 @@ pub fn format_device(
     Ok(format!("Formatted {} as {}", dev, fs.name()))
 }
 
+/// PowerShell that partitions and formats a whole disk (Windows).
+pub fn windows_format_script(
+    n: u32,
+    scheme: PartScheme,
+    fs: FsType,
+    label: &str,
+    quick: bool,
+    target: Target,
+    cluster: u32,
+) -> Result<String> {
+    let fsname = match fs {
+        FsType::Fat32 => "FAT32",
+        FsType::ExFat => "exFAT",
+        FsType::Ntfs => "NTFS",
+        other => bail!("{} cannot be created on Windows (use FAT32, exFAT or NTFS)", other.name()),
+    };
+    if !cluster_choices(fs).contains(&cluster) {
+        bail!("cluster size {} is not valid for {}", cluster, fs.name());
+    }
+    let style = if scheme == PartScheme::Gpt { "GPT" } else { "MBR" };
+    let active = if scheme == PartScheme::Mbr && target.has_bios() { " -IsActive" } else { "" };
+    let label = sanitize_label(fs, label).replace('\'', "''");
+    let unit = if cluster > 0 { format!(" -AllocationUnitSize {cluster}") } else { String::new() };
+    let full = if quick { "" } else { " -Full" };
+    Ok(format!(
+        "$ErrorActionPreference='Stop'; \
+         Set-Disk -Number {n} -IsOffline $false -ErrorAction SilentlyContinue; \
+         Set-Disk -Number {n} -IsReadOnly $false -ErrorAction SilentlyContinue; \
+         Clear-Disk -Number {n} -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue; \
+         Initialize-Disk -Number {n} -PartitionStyle {style}; \
+         $p = New-Partition -DiskNumber {n} -UseMaximumSize -AssignDriveLetter{active}; \
+         Format-Volume -Partition $p -FileSystem {fsname} -NewFileSystemLabel '{label}'{unit}{full} -Confirm:$false -Force | Out-Null"
+    ))
+}
+
+#[cfg(windows)]
+pub fn format_device(
+    dev: &str,
+    scheme: PartScheme,
+    fs: FsType,
+    label: &str,
+    quick: bool,
+    target: Target,
+    cluster: u32,
+    cancel: &AtomicBool,
+    emit: Emit,
+) -> Result<String> {
+    let n = crate::device_win::physical_number(dev).ok_or_else(|| anyhow!("invalid device {dev}"))?;
+    let script = windows_format_script(n, scheme, fs, label, quick, target, cluster)?;
+    check(cancel)?;
+    emit(Event::Status("Creating file system".into()));
+    ps(emit, &script)?;
+    Ok(format!("Formatted {} as {}", dev, fs.name()))
+}
+
+/// Arguments for `diskutil eraseDisk` (macOS). Only FAT32 and exFAT can be created.
+pub fn mac_format_args(scheme: PartScheme, fs: FsType, label: &str, cluster: u32, dev: &str) -> Result<Vec<String>> {
+    let fsname = match fs {
+        FsType::Fat32 => "FAT32",
+        FsType::ExFat => "ExFAT",
+        other => bail!("{} cannot be created on macOS (use FAT32 or exFAT)", other.name()),
+    };
+    if cluster != 0 {
+        bail!("a custom cluster size is not supported on macOS");
+    }
+    let name = sanitize_label(fs, label);
+    let name = if name.is_empty() { "UNTITLED".to_string() } else { name };
+    let table = if scheme == PartScheme::Gpt { "GPTFormat" } else { "MBRFormat" };
+    Ok(vec!["eraseDisk".into(), fsname.into(), name, table.into(), dev.into()])
+}
+
+#[cfg(target_os = "macos")]
+pub fn format_device(
+    dev: &str,
+    scheme: PartScheme,
+    fs: FsType,
+    label: &str,
+    _quick: bool,
+    _target: Target,
+    cluster: u32,
+    cancel: &AtomicBool,
+    emit: Emit,
+) -> Result<String> {
+    let args = mac_format_args(scheme, fs, label, cluster, dev)?;
+    check(cancel)?;
+    emit(Event::Status("Creating file system".into()));
+    let args: Vec<&str> = args.iter().map(|a| a.as_str()).collect();
+    run_cmd(emit, "/usr/sbin/diskutil", &args, None)?;
+    Ok(format!("Formatted {} as {}", dev, fs.name()))
+}
+
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+pub fn format_device(
+    _dev: &str,
+    _scheme: PartScheme,
+    _fs: FsType,
+    _label: &str,
+    _quick: bool,
+    _target: Target,
+    _cluster: u32,
+    _cancel: &AtomicBool,
+    _emit: Emit,
+) -> Result<String> {
+    bail!("formatting is not supported on this system yet")
+}
+
 // ----------------------------------------------------------------- bad blocks
 
 const PATTERNS: [u8; 4] = [0xAA, 0x55, 0xFF, 0x00];
 
 pub fn bad_blocks(dev: &str, passes: u32, cancel: &AtomicBool, emit: Emit) -> Result<String> {
     unmount_all(dev, emit)?;
-    let mut f = OpenOptions::new().read(true).write(true).open(dev)?;
-    let size = device_size(&mut f)?;
+    let mut f = open_dev(dev, true, true).with_context(|| format!("cannot open {dev}"))?;
+    let size = device_size(&mut f, dev)?;
     let passes = passes.clamp(1, 4) as usize;
     let total = size * passes as u64 * 2;
     let mut done = 0u64;
@@ -568,6 +860,39 @@ mod tests {
         assert_eq!(sanitize_label(FsType::Fat32, "my usb:disk long name"), "MY USBDISK");
         assert!(sanitize_label(FsType::Fat32, "abcdefghijklmnop").len() <= 11);
         assert_eq!(sanitize_label(FsType::Ext4, "0123456789abcdefXYZ").len(), 16);
+    }
+
+    #[test]
+    fn windows_format_script_maps_options() {
+        let s = windows_format_script(3, PartScheme::Mbr, FsType::Fat32, "my 'usb'", true, Target::BiosUefi, 0).unwrap();
+        assert!(s.contains("-Number 3") && s.contains("-PartitionStyle MBR") && s.contains("-IsActive"));
+        assert!(s.contains("-FileSystem FAT32") && s.contains("MY ''USB''") && !s.contains("-Full"));
+        let g = windows_format_script(1, PartScheme::Gpt, FsType::Ntfs, "", false, Target::Uefi, 4096).unwrap();
+        assert!(g.contains("-PartitionStyle GPT") && !g.contains("-IsActive"));
+        assert!(g.contains("-AllocationUnitSize 4096") && g.contains(" -Full"));
+        assert!(windows_format_script(1, PartScheme::Gpt, FsType::Ext4, "", true, Target::Uefi, 0).is_err());
+        assert!(windows_format_script(1, PartScheme::Gpt, FsType::Fat32, "", true, Target::Uefi, 999).is_err());
+    }
+
+    #[test]
+    fn mac_raw_paths_and_format_args() {
+        assert_eq!(mac_raw_path("/dev/disk4"), "/dev/rdisk4");
+        assert_eq!(mac_raw_path("/dev/disk4s1"), "/dev/disk4s1");
+        assert_eq!(mac_raw_path("/tmp/file.img"), "/tmp/file.img");
+        let a = mac_format_args(PartScheme::Mbr, FsType::Fat32, "my usb", 0, "/dev/disk4").unwrap();
+        assert_eq!(a, ["eraseDisk", "FAT32", "MY USB", "MBRFormat", "/dev/disk4"]);
+        let g = mac_format_args(PartScheme::Gpt, FsType::ExFat, "", 0, "/dev/disk5").unwrap();
+        assert_eq!(g, ["eraseDisk", "ExFAT", "UNTITLED", "GPTFormat", "/dev/disk5"]);
+        assert!(mac_format_args(PartScheme::Gpt, FsType::Ntfs, "", 0, "/dev/disk5").is_err());
+        assert!(mac_format_args(PartScheme::Gpt, FsType::Fat32, "", 4096, "/dev/disk5").is_err());
+    }
+
+    #[test]
+    fn padding_only_applies_to_windows_block_devices() {
+        assert_eq!(padded_len(1000, 0, 1 << 20, false), 1000);
+        let raw = cfg!(any(windows, target_os = "macos"));
+        assert_eq!(padded_len(1000, 0, 1 << 20, true), if raw { 4096 } else { 1000 });
+        assert_eq!(padded_len(1000, 0, 2048, true), if raw { 2048 } else { 1000 });
     }
 
     #[test]

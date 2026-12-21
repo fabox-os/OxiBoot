@@ -98,6 +98,8 @@ pub fn install_fonts(ctx: &egui::Context, lang: &str) {
 
 pub fn apply(ctx: &egui::Context, lang: &str) {
     install_fonts(ctx, lang);
+    // Always dark: otherwise a light OS theme makes egui swap in its own light style.
+    ctx.set_theme(egui::ThemePreference::Dark);
     let mut v = egui::Visuals::dark();
     v.panel_fill = Color32::TRANSPARENT;
     v.window_fill = CARD_BOT;

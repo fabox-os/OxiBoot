@@ -1,10 +1,12 @@
 //! Block device discovery through sysfs (replaces the Win32 SetupAPI/IOCTL
 //! enumeration in the original `dev.c` / `drive.c`).
 
+#[cfg(target_os = "linux")]
 use std::fs;
+#[cfg(target_os = "linux")]
 use std::path::Path;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct Device {
     /// Kernel name, e.g. `sdb`.
     pub name: String,
@@ -42,11 +44,13 @@ pub fn human_size(b: u64) -> String {
     }
 }
 
+#[cfg(target_os = "linux")]
 fn read_trim(p: impl AsRef<Path>) -> String {
     fs::read_to_string(p).unwrap_or_default().trim().to_string()
 }
 
 /// One entry of /proc/self/mountinfo: (source device node, mount point).
+#[cfg(target_os = "linux")]
 pub fn parse_mountinfo(text: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for line in text.lines() {
@@ -62,6 +66,7 @@ pub fn parse_mountinfo(text: &str) -> Vec<(String, String)> {
     out
 }
 
+#[cfg(target_os = "linux")]
 fn unescape(s: &str) -> String {
     // mountinfo escapes space/tab/newline/backslash as \040 \011 \012 \134
     let b = s.as_bytes();
@@ -82,6 +87,7 @@ fn unescape(s: &str) -> String {
 
 /// Names of all block devices that are partitions of / stacked on `disk`
 /// (e.g. `sdb1`, and device-mapper holders).
+#[cfg(target_os = "linux")]
 fn related_nodes(disk: &str) -> Vec<String> {
     let mut v = vec![disk.to_string()];
     if let Ok(rd) = fs::read_dir(format!("/sys/block/{disk}")) {
@@ -105,6 +111,7 @@ fn related_nodes(disk: &str) -> Vec<String> {
     v
 }
 
+#[cfg(target_os = "linux")]
 fn node_of(src: &str) -> Option<String> {
     // Resolve /dev/disk/by-* and /dev/mapper symlinks to a kernel name.
     let p = fs::canonicalize(src).ok()?;
@@ -112,6 +119,7 @@ fn node_of(src: &str) -> Option<String> {
 }
 
 /// Mount points belonging to `disk` or any of its partitions.
+#[cfg(target_os = "linux")]
 pub fn mounts_of(disk: &str, mountinfo: &[(String, String)]) -> Vec<String> {
     let nodes = related_nodes(disk);
     let mut out = Vec::new();
@@ -128,8 +136,10 @@ pub fn mounts_of(disk: &str, mountinfo: &[(String, String)]) -> Vec<String> {
     out
 }
 
+#[cfg(target_os = "linux")]
 const SYSTEM_MOUNTS: &[&str] = &["/", "/boot", "/boot/efi", "/usr", "/var", "/home", "/etc", "/opt", "[SWAP]"];
 
+#[cfg(target_os = "linux")]
 fn swap_nodes() -> Vec<String> {
     fs::read_to_string("/proc/swaps")
         .unwrap_or_default()
@@ -140,6 +150,7 @@ fn swap_nodes() -> Vec<String> {
         .collect()
 }
 
+#[cfg(target_os = "linux")]
 pub fn enumerate(include_all: bool) -> Vec<Device> {
     let mi = parse_mountinfo(&fs::read_to_string("/proc/self/mountinfo").unwrap_or_default());
     let swaps = swap_nodes();
@@ -181,6 +192,7 @@ pub fn enumerate(include_all: bool) -> Vec<Device> {
 }
 
 /// Independent re-check used by the privileged worker before touching a device.
+#[cfg(target_os = "linux")]
 pub fn validate_target(path: &str) -> Result<Device, String> {
     let name = path.strip_prefix("/dev/").ok_or("device must be under /dev")?;
     if name.contains('/') || name.contains("..") || name.is_empty() {
@@ -203,6 +215,7 @@ pub fn validate_target(path: &str) -> Result<Device, String> {
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn mountinfo_parses_and_unescapes() {
         let t = "36 35 98:0 / /mnt/my\\040usb rw,noatime master:1 - vfat /dev/sdb1 rw\n\
@@ -218,10 +231,27 @@ mod tests {
         assert_eq!(human_size(16 * 1024 * 1024 * 1024), "16.0 GB");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn validate_rejects_bad_paths() {
         assert!(validate_target("/etc/passwd").is_err());
         assert!(validate_target("/dev/../etc/passwd").is_err());
         assert!(validate_target("/dev/nonexistent0").is_err());
     }
+}
+
+#[cfg(windows)]
+pub use crate::device_win::{enumerate, validate_target};
+#[cfg(target_os = "macos")]
+pub use crate::device_mac::{enumerate, validate_target};
+
+/// Other systems have no drive backend yet: nothing is listed and nothing can be written.
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+pub fn enumerate(_include_all: bool) -> Vec<Device> {
+    Vec::new()
+}
+
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+pub fn validate_target(path: &str) -> Result<Device, String> {
+    Err(format!("{path}: drive access is not supported on this system"))
 }
