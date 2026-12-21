@@ -5,6 +5,10 @@ formats drives, and checks them for fake or failing flash. It is a native deskto
 Rust with [egui](https://github.com/emilk/egui), with a dark navy and orange interface and a
 language picker (24 languages, detected from your system).
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Tuxus Boot main window" width="420">
+</p>
+
 ## About the name
 
 Tuxus Boot started life as **Rufus for Linux**: a Rust port of the core of
