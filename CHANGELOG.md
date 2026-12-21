@@ -6,20 +6,7 @@ All notable changes to OxiBoot are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
-- **macOS preview** (experimental): a native SwiftUI app over the shared Rust core, as a universal
-  (Apple Silicon and Intel) `.dmg` and `.zip`. Drive detection through `diskutil`, raw writes to
-  `/dev/rdiskN`, the system password dialog for admin rights, drag and drop of images, a menu bar,
-  Dock progress, a finished-notification and sleep prevention during writes. Formats FAT32 and
-  exFAT. Not yet tried with real drives; ad-hoc signed, not notarized.
-- **Windows preview** (experimental): the egui app with a Windows backend: PowerShell-based drive
-  detection, UAC prompt, sector-aligned raw writes. Portable `.zip` (x86-64). Formats FAT32, exFAT
-  and NTFS. Not yet tried with real drives; not code-signed.
-
-### Changed
-- The Rust code is now a core library plus the egui front-end.
-- Always uses the dark theme, even when the system theme is light.
-- liblzma is bundled, so Linux packages no longer depend on the system library.
+Nothing yet.
 
 ## [0.1.0] - 2026-12-21
 
@@ -27,8 +14,9 @@ First public release.
 
 ### About
 
-OxiBoot creates bootable USB drives on Linux. It is a native Rust and egui application,
-licensed GPL-3.0. Linux only (x86_64 packages).
+OxiBoot creates bootable USB drives. The release is for Linux (x86_64), and it also ships
+**experimental previews for macOS and Windows** (see "Previews" below). It is a native Rust
+application, licensed GPL-3.0.
 
 ### Added
 
@@ -77,15 +65,46 @@ licensed GPL-3.0. Linux only (x86_64 packages).
   all x86_64. Inside an AppImage the privileged worker is started from the AppImage file itself.
 - Desktop entry and 128 px icon, `packaging/build-deb.sh`, and RPM metadata in `Cargo.toml`.
 
+### Previews: macOS and Windows (experimental)
+Both are attached to the 0.1.0 release as previews. They build and their automated tests pass,
+but **neither has been tried with real drives yet**: test with a spare USB stick and keep backups.
+
+**macOS** (`OxiBoot-0.1.0-macos.dmg` and `.zip`, macOS 13 or later)
+- A native **SwiftUI** app on the shared **Rust** core, linked through a small **C** interface
+  (`oxiboot.h`). Universal binary for Apple Silicon and Intel.
+- Drive discovery through `diskutil`; raw sector-aligned writes to `/dev/rdiskN`; unmount and eject
+  through `diskutil`; the system password dialog (via `osascript`) for administrator rights.
+- Formats FAT32 and exFAT (macOS cannot create NTFS, ext or Btrfs).
+- Mac features: standard title bar buttons, menu bar commands with shortcuts, a Preferences window
+  (Cmd+,), drag and drop of an image onto the window, file picker, progress percentage in the Dock
+  icon, a notification and Dock bounce when a job ends, and sleep prevention while writing.
+- Ad-hoc signed, not notarized: the first time, right-click the app and choose Open.
+- Built and tested on GitHub's macOS machines (the Rust tests run natively on a Mac).
+
+**Windows** (`oxiboot-0.1.0-windows-x86_64.zip`, Windows 10 and 11, x86-64)
+- The same egui app as on Linux with a Windows backend: drive discovery through PowerShell
+  (`Get-Disk`), a UAC prompt for administrator rights, sector-aligned raw writes to
+  `\\.\PhysicalDriveN` after the disk's volumes are cleared.
+- Formats FAT32, exFAT and NTFS through PowerShell (`Format-Volume`).
+- Portable `oxiboot.exe` with the application icon embedded. Not code-signed, so SmartScreen warns.
+- Checked by running it under Wine; real disk operations are untested.
+
+**Shared**
+- The Rust code is now a core library (drives, images, the privileged worker, checksums, the
+  translations and the C interface) plus the egui front-end.
+- Always uses the dark theme, even when the operating system is set to a light theme.
+- liblzma is bundled, so the Linux packages no longer depend on the system library.
+
 ### Known limitations
-- Linux only. Windows and macOS are not supported, because drive detection and writing depend on
-  Linux block devices, `sysfs` and `pkexec`.
+- The Linux version is the tested one. The macOS and Windows previews are experimental (see above).
 - Not included: Windows ISO extraction and WIM handling, Windows To Go, Windows 11 setup
   options, UEFI:NTFS, DOS and FreeDOS, Syslinux and GRUB installation for non-hybrid ISOs,
   VHD and FFU images, persistent partitions, SMART data, ISO download and update checks.
 - Progress and error messages from the disk-writing worker are not translated yet.
 - Right-to-left languages (such as Arabic and Hebrew) are not supported.
-- Packages are x86_64 only, and the `.rpm` has not been test-installed.
+- Packages are x86_64 only (the macOS app is universal), and the `.rpm` has not been test-installed.
+- The macOS and Windows previews cannot format ext2/3/4 or Btrfs; Windows also cannot format FAT32
+  on drives over 32 GB.
 
 ### Changed (during development, before release)
 - Settled on the name **OxiBoot**. The package, binary, launcher, icon, config folder and
@@ -97,8 +116,11 @@ licensed GPL-3.0. Linux only (x86_64 packages).
 ### Developer notes
 - Rust 2024 edition, `eframe`/`egui` 0.38. Build with `cargo build --release`, test with
   `cargo test`, package with `packaging/build-deb.sh`.
+- macOS: `macos/build-app.sh` builds the universal Rust library, the SwiftUI app and the `.dmg`
+  (needs a Mac with Xcode; GitHub Actions runs it from `.github/workflows/macos.yml`).
 - `OXIBOOT_SHOT=/path.png` saves one frame of the window and exits (used for screenshots).
-- `OXIBOOT_SHOW_SETTINGS=1` opens the Settings window at start.
+- `OXIBOOT_SHOW_SETTINGS=1` opens the Settings window at start (also in the macOS app, together
+  with `OXIBOOT_SHOW_INTERNAL=1` to list internal drives).
 - `OXIBOOT_TEST_ALLOW_FILE=1` lets the worker write to a regular file, for tests.
 
 [0.1.0]: https://github.com/fabox-os/OxiBoot/releases/tag/v0.1.0
