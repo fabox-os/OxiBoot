@@ -43,6 +43,7 @@ Requires `polkit` (for `pkexec`), `util-linux`, and the tools for the file syste
 cargo run --release              # run from source
 cargo test                       # run the tests
 packaging/build-deb.sh           # build target/debian/tuxus-boot_<version>_<arch>.deb
+APPIMAGETOOL=/path/to/appimagetool packaging/build-appimage.sh   # build dist/Tuxus-Boot-<version>-x86_64.AppImage
 ```
 
 The app asks for your password through `pkexec` only when it needs to write to a drive.

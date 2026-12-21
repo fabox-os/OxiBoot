@@ -27,7 +27,12 @@ pub fn is_root() -> bool {
 
 
 fn spawn_worker() -> Result<Child, String> {
-    let exe = std::env::current_exe().map_err(|e| format!("cannot locate executable: {e}"))?;
+    // Inside an AppImage the binary lives on a FUSE mount that root cannot read, so the
+    // privileged worker is started from the AppImage file itself.
+    let exe = match std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).filter(|p| p.is_file()) {
+        Some(p) => p,
+        None => std::env::current_exe().map_err(|e| format!("cannot locate executable: {e}"))?,
+    };
     let mut cmd = if is_root() {
         let mut c = Command::new(&exe);
         c.arg("--worker");

@@ -58,7 +58,8 @@ Licensed GPL-3.0. Linux only (x86_64 packages).
 - Noto Sans is used when installed, with a system font fallback for Chinese, Japanese and Korean.
 
 **Packaging**
-- `.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE) and a `.tar.gz` for any distro, all x86_64.
+- `.deb` (Debian, Ubuntu), `.rpm` (Fedora, openSUSE), an `.AppImage` and a `.tar.gz` for any distro,
+  all x86_64. Inside an AppImage the privileged worker is started from the AppImage file itself.
 - Desktop entry and 128 px icon, `packaging/build-deb.sh`, and RPM metadata in `Cargo.toml`.
 
 ### Known limitations
