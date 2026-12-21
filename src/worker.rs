@@ -103,7 +103,7 @@ pub fn run_stdio() -> i32 {
 
 pub fn run_job(job: &Job, cancel: &AtomicBool, emit: Emit) -> Result<String> {
     let root = crate::runner::is_root();
-    let test_file = std::env::var_os("TUXUS_BOOT_TEST_ALLOW_FILE").is_some();
+    let test_file = std::env::var_os("OXIBOOT_TEST_ALLOW_FILE").is_some();
     let dev_of = |p: &str| -> Result<()> {
         if test_file && std::path::Path::new(p).is_file() {
             return Ok(());

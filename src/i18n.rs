@@ -36,7 +36,7 @@ fn config_file() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
-    Some(base.join("tuxus-boot").join("language"))
+    Some(base.join("oxiboot").join("language"))
 }
 
 impl I18n {

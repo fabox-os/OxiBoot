@@ -1,10 +1,10 @@
 [package]
-name = "tuxus-boot"
+name = "oxiboot"
 version = "0.1.0"
 edition = "2024"
 description = "Create bootable USB drives on Linux"
 license = "GPL-3.0-only"
-repository = "https://github.com/fabox-os/Tuxus-Boot"
+repository = "https://github.com/fabox-os/OxiBoot"
 readme = "README.md"
 
 [dependencies]
@@ -29,9 +29,9 @@ tempfile = "3.27.0"
 
 [package.metadata.generate-rpm]
 assets = [
-    { source = "target/release/tuxus-boot", dest = "/usr/bin/tuxus-boot", mode = "755" },
-    { source = "packaging/tuxus-boot.desktop", dest = "/usr/share/applications/tuxus-boot.desktop", mode = "644" },
-    { source = "assets/tuxus-boot-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/tuxus-boot.png", mode = "644" },
+    { source = "target/release/oxiboot", dest = "/usr/bin/oxiboot", mode = "755" },
+    { source = "packaging/oxiboot.desktop", dest = "/usr/share/applications/oxiboot.desktop", mode = "644" },
+    { source = "assets/oxiboot-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/oxiboot.png", mode = "644" },
 ]
 
 [package.metadata.generate-rpm.requires]

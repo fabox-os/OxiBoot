@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Tuxus Boot are listed here. The format follows
+All notable changes to OxiBoot are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
@@ -10,7 +10,7 @@ First public release.
 
 ### About
 
-Tuxus Boot creates bootable USB drives on Linux. It is a native Rust and egui application,
+OxiBoot creates bootable USB drives on Linux. It is a native Rust and egui application,
 licensed GPL-3.0. Linux only (x86_64 packages).
 
 ### Added
@@ -30,7 +30,7 @@ licensed GPL-3.0. Linux only (x86_64 packages).
   unsafe.
 
 **Safety**
-- The interface runs unprivileged. Disk work runs in a separate `tuxus-boot --worker` process
+- The interface runs unprivileged. Disk work runs in a separate `oxiboot --worker` process
   started through `pkexec`, so your password is only asked for when a drive is written.
 - The worker checks the target again and refuses disks that hold `/`, `/boot`, `/home`, `/usr`,
   `/var` or swap. System disks are locked in the UI.
@@ -52,7 +52,7 @@ licensed GPL-3.0. Linux only (x86_64 packages).
   日本語, 한국어, Deutsch, Italiano, Русский, Polski, Türkçe, Svenska, Dansk, Suomi, Čeština, Română,
   Magyar, Ελληνικά, Bahasa Indonesia and Tiếng Việt.
 - The system language is detected on first start, and you can pick another one from the dropdown.
-  The choice is saved to `~/.config/tuxus-boot/language`.
+  The choice is saved to `~/.config/oxiboot/language`.
 - Noto Sans is used when installed, with a system font fallback for Chinese, Japanese and Korean.
 
 **Packaging**
@@ -71,8 +71,8 @@ licensed GPL-3.0. Linux only (x86_64 packages).
 - Packages are x86_64 only, and the `.rpm` has not been test-installed.
 
 ### Changed (during development, before release)
-- Settled on the name **Tuxus Boot**. The package, binary, launcher, icon, config folder and
-  environment variables use `tuxus-boot` / `TUXUS_BOOT_*`.
+- Settled on the name **OxiBoot**. The package, binary, launcher, icon, config folder and
+  environment variables use `oxiboot` / `OXIBOOT_*`.
 - Replaced the first blue interface with the navy and orange design.
 - Replaced the pill outline and the glow behind the buttons with a flatter look.
 - The tagline under the title shrinks to fit longer translations.
@@ -80,8 +80,8 @@ licensed GPL-3.0. Linux only (x86_64 packages).
 ### Developer notes
 - Rust 2024 edition, `eframe`/`egui` 0.38. Build with `cargo build --release`, test with
   `cargo test`, package with `packaging/build-deb.sh`.
-- `TUXUS_BOOT_SHOT=/path.png` saves one frame of the window and exits (used for screenshots).
-- `TUXUS_BOOT_SHOW_SETTINGS=1` opens the Settings window at start.
-- `TUXUS_BOOT_TEST_ALLOW_FILE=1` lets the worker write to a regular file, for tests.
+- `OXIBOOT_SHOT=/path.png` saves one frame of the window and exits (used for screenshots).
+- `OXIBOOT_SHOW_SETTINGS=1` opens the Settings window at start.
+- `OXIBOOT_TEST_ALLOW_FILE=1` lets the worker write to a regular file, for tests.
 
-[0.1.0]: https://github.com/fabox-os/Tuxus-Boot/releases/tag/v0.1.0
+[0.1.0]: https://github.com/fabox-os/OxiBoot/releases/tag/v0.1.0

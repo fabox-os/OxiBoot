@@ -567,14 +567,14 @@ pub fn gradient_bar(ui: &mut egui::Ui, frac: Option<f32>, busy_time: f64) {
 
 fn logo_texture(ctx: &egui::Context) -> Option<egui::TextureHandle> {
     #[allow(deprecated)]
-    let id = egui::Id::new("tuxus_boot_logo");
+    let id = egui::Id::new("oxiboot_logo");
     if let Some(t) = ctx.data_mut(|d| d.get_temp::<egui::TextureHandle>(id)) {
         return Some(t);
     }
-    let img = image::load_from_memory(include_bytes!("../assets/tuxus-boot-128.png")).ok()?.to_rgba8();
+    let img = image::load_from_memory(include_bytes!("../assets/oxiboot-128.png")).ok()?.to_rgba8();
     let size = [img.width() as usize, img.height() as usize];
     let ci = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
-    let t = ctx.load_texture("tuxus_boot_logo", ci, egui::TextureOptions::LINEAR);
+    let t = ctx.load_texture("oxiboot_logo", ci, egui::TextureOptions::LINEAR);
     ctx.data_mut(|d| d.insert_temp(id, t.clone()));
     Some(t)
 }
@@ -646,7 +646,7 @@ pub fn title_bar(ui: &mut egui::Ui, ctx: &egui::Context) {
     }
 
     // Centred icon + title.
-    let galley = ui.painter().layout_no_wrap("Tuxus Boot".into(), FontId::new(17.0, bold_family()), TEXT);
+    let galley = ui.painter().layout_no_wrap("OxiBoot".into(), FontId::new(17.0, bold_family()), TEXT);
     let total = 22.0 + 10.0 + galley.size().x;
     let x0 = rect.center().x - total / 2.0;
     logo_small(ui, Rect::from_min_size(pos2(x0, rect.center().y - 11.0), vec2(22.0, 22.0)));

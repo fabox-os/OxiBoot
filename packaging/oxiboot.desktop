@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Tuxus Boot
+Name=OxiBoot
 GenericName=Bootable USB creator
 Comment=Create bootable USB drives and format drives
-Exec=tuxus-boot
-Icon=tuxus-boot
+Exec=oxiboot
+Icon=oxiboot
 Terminal=false
 Categories=Utility;System;
 Keywords=usb;iso;boot;format;flash;
-StartupWMClass=tuxus-boot
+StartupWMClass=oxiboot

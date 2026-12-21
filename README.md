@@ -1,12 +1,12 @@
-# Tuxus Boot
+# OxiBoot
 
-**Create bootable USB drives on Linux.** Tuxus Boot writes disk images to a USB stick or SD card,
+**Create bootable USB drives on Linux.** OxiBoot writes disk images to a USB stick or SD card,
 formats drives, and checks them for fake or failing flash. It is a native desktop app written in
 Rust with [egui](https://github.com/emilk/egui), with a dark navy and orange interface and a
 language picker (24 languages, detected from your system).
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tuxus Boot main window" width="420">
+  <img src="docs/screenshot.png" alt="OxiBoot main window" width="420">
 </p>
 
 ## What it does
@@ -31,15 +31,15 @@ Requires `polkit` (for `pkexec`), `util-linux`, and the tools for the file syste
 ```sh
 cargo run --release              # run from source
 cargo test                       # run the tests
-packaging/build-deb.sh           # build target/debian/tuxus-boot_<version>_<arch>.deb
-APPIMAGETOOL=/path/to/appimagetool packaging/build-appimage.sh   # build dist/Tuxus-Boot-<version>-x86_64.AppImage
+packaging/build-deb.sh           # build target/debian/oxiboot_<version>_<arch>.deb
+APPIMAGETOOL=/path/to/appimagetool packaging/build-appimage.sh   # build dist/OxiBoot-<version>-x86_64.AppImage
 ```
 
 The app asks for your password through `pkexec` only when it needs to write to a drive.
 
 ## Design
 
-- The GUI runs unprivileged. Disk operations run in `tuxus-boot --worker` (via `pkexec`), which
+- The GUI runs unprivileged. Disk operations run in `oxiboot --worker` (via `pkexec`), which
   takes one JSON job on stdin and streams JSON events on stdout. Closing stdin cancels.
 - The worker re-validates the target with sysfs and refuses disks holding `/`, `/boot`, `/home`,
   `/usr`, `/var` or swap.

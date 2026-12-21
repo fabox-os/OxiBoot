@@ -29,7 +29,7 @@ struct HashState {
     result: Option<Result<Hashes, String>>,
 }
 
-pub struct TuxusBootApp {
+pub struct OxiBootApp {
     devices: Vec<Device>,
     selected: Option<String>,
     show_all: bool,
@@ -68,13 +68,13 @@ pub struct TuxusBootApp {
     hash_cancel: Arc<AtomicBool>,
     show_hash: bool,
 
-    /// Development aid: `TUXUS_BOOT_SHOT=/path.png` saves one frame and exits.
+    /// Development aid: `OXIBOOT_SHOT=/path.png` saves one frame and exits.
     shot_path: Option<String>,
     shot_frames: u32,
     shot_done: Arc<AtomicBool>,
 }
 
-impl TuxusBootApp {
+impl OxiBootApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let i18n = I18n::load();
         theme::apply(&cc.egui_ctx, i18n.code);
@@ -105,18 +105,18 @@ impl TuxusBootApp {
             log: vec![],
             show_log: false,
             adv_open: false,
-            show_settings: std::env::var_os("TUXUS_BOOT_SHOW_SETTINGS").is_some(),
+            show_settings: std::env::var_os("OXIBOOT_SHOW_SETTINGS").is_some(),
             i18n,
             result: None,
             pending_bb: None,
             hash: Arc::new(Mutex::new(HashState::default())),
             hash_cancel: Arc::new(AtomicBool::new(false)),
             show_hash: false,
-            shot_path: std::env::var("TUXUS_BOOT_SHOT").ok(),
+            shot_path: std::env::var("OXIBOOT_SHOT").ok(),
             shot_frames: 0,
             shot_done: Arc::new(AtomicBool::new(false)),
         };
-        a.log("Tuxus Boot (Rust/egui)");
+        a.log("OxiBoot (Rust/egui)");
         if !runner::is_root() {
             a.log("Running unprivileged: writes will ask for authentication (pkexec).");
         }
@@ -323,7 +323,7 @@ impl TuxusBootApp {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 let mut job = egui::text::LayoutJob::default();
                 let font = egui::FontId::new(36.0, theme::bold_family());
-                job.append("Tuxus ", 0.0, egui::text::TextFormat { font_id: font.clone(), color: theme::TEXT, ..Default::default() });
+                job.append("Oxi", 0.0, egui::text::TextFormat { font_id: font.clone(), color: theme::TEXT, ..Default::default() });
                 job.append("Boot", 0.0, egui::text::TextFormat { font_id: font, color: theme::ORANGE, ..Default::default() });
                 ui.label(job);
                 // Shrink the font until the tagline fits next to the buttons (truncate only as a last resort).
@@ -746,7 +746,7 @@ fn frac_of(done: u64, total: u64) -> f32 {
     }
 }
 
-impl eframe::App for TuxusBootApp {
+impl eframe::App for OxiBootApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         let busy = self.running.is_some();
