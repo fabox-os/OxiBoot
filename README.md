@@ -1,9 +1,43 @@
-# OxiBoot
+<p align="center">
+  <img src="docs/logo.png" alt="OxiBoot logo" width="160">
+</p>
+
+<h1 align="center">OxiBoot</h1>
+
+<p align="center">
+  <b>A fast, native bootable-USB creator written in Rust, for Linux, macOS and Windows.</b>
+</p>
+
+<p align="center">
+  Write and verify ISO and IMG images, format drives, and catch fake or failing flash,<br>
+  in 24 languages, with a Rust core shared by every platform.
+</p>
+
+<p align="center">
+  <a href="https://github.com/fabox-os/OxiBoot/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/fabox-os/OxiBoot/ci.yml?branch=main&label=CI&logo=github"></a>
+  <a href="https://github.com/fabox-os/OxiBoot/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/fabox-os/OxiBoot?label=release&color=f0741e"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <img alt="rust" src="https://img.shields.io/badge/rust-1.85%2B-d95a0c?logo=rust">
+  <img alt="platforms" src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-444">
+  <img alt="languages" src="https://img.shields.io/badge/languages-24-2c3655">
+</p>
+
+<p align="center">
+  <a href="https://fabox-os.github.io/OxiBoot/">Website</a> &bull;
+  <a href="https://github.com/fabox-os/OxiBoot/releases/latest">Download</a> &bull;
+  <a href="#what-it-does">Features</a> &bull;
+  <a href="#platforms">Platforms</a> &bull;
+  <a href="#install-and-run-linux">Build from source</a> &bull;
+  <a href="#design">Design</a> &bull;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+---
 
 **Create bootable USB drives on Linux, macOS and Windows.** OxiBoot writes disk images to a USB stick or SD card,
-formats drives, and checks them for fake or failing flash. It is a native desktop app written in
-Rust with [egui](https://github.com/emilk/egui), with a dark navy and orange interface and a
-language picker (24 languages, detected from your system).
+formats drives, and checks them for fake or failing flash. It is a native desktop app with a dark navy and orange
+interface and a language picker (24 languages, detected from your system). The Linux and Windows versions are written
+in Rust with [egui](https://github.com/emilk/egui); the macOS version is a native SwiftUI app on the same Rust core.
 
 <p align="center">
   <img src="docs/screenshot-linux.png" alt="OxiBoot main window on Linux" width="420">
