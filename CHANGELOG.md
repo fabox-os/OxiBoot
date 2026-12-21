@@ -10,10 +10,8 @@ First public release.
 
 ### About
 
-Tuxus Boot creates bootable USB drives on Linux. It began as **Rufus for Linux** (crate `rufus-rs`),
-a Rust port of the core of [Rufus](https://github.com/pbatard/rufus), and was renamed **Tuxus Boot**
-before release. It is a separate application and is not affiliated with the Rufus project.
-Licensed GPL-3.0. Linux only (x86_64 packages).
+Tuxus Boot creates bootable USB drives on Linux. It is a native Rust and egui application,
+licensed GPL-3.0. Linux only (x86_64 packages).
 
 ### Added
 
@@ -65,7 +63,7 @@ Licensed GPL-3.0. Linux only (x86_64 packages).
 ### Known limitations
 - Linux only. Windows and macOS are not supported, because drive detection and writing depend on
   Linux block devices, `sysfs` and `pkexec`.
-- Not included from Rufus: Windows ISO extraction and WIM handling, Windows To Go, Windows 11 setup
+- Not included: Windows ISO extraction and WIM handling, Windows To Go, Windows 11 setup
   options, UEFI:NTFS, DOS and FreeDOS, Syslinux and GRUB installation for non-hybrid ISOs,
   VHD and FFU images, persistent partitions, SMART data, ISO download and update checks.
 - Progress and error messages from the disk-writing worker are not translated yet.
@@ -73,9 +71,9 @@ Licensed GPL-3.0. Linux only (x86_64 packages).
 - Packages are x86_64 only, and the `.rpm` has not been test-installed.
 
 ### Changed (during development, before release)
-- Renamed from "Rufus for Linux" to "RustBoot", then to **Tuxus Boot**. The package, binary,
-  launcher, icon, config folder and environment variables use `tuxus-boot` / `TUXUS_BOOT_*`.
-- Replaced the first "steel and ice" blue interface with the navy and orange design.
+- Settled on the name **Tuxus Boot**. The package, binary, launcher, icon, config folder and
+  environment variables use `tuxus-boot` / `TUXUS_BOOT_*`.
+- Replaced the first blue interface with the navy and orange design.
 - Replaced the pill outline and the glow behind the buttons with a flatter look.
 - The tagline under the title shrinks to fit longer translations.
 
