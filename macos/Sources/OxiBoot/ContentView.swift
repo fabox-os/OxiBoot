@@ -69,13 +69,17 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
             // A sheet (for example Settings) is a window of its own: capture it when one is open.
             let main = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil })
-            guard let view = (main?.attachedSheet ?? main)?.contentView,
+            let target = main?.attachedSheet ?? main
+            guard let view = target?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(2) }
             view.cacheDisplay(in: view.bounds, to: rep)
             if let data = rep.representation(using: .png, properties: [:]) {
                 try? data.write(to: URL(fileURLWithPath: path))
             }
-            exit(0)
+            // Publish the window number and stay alive a little, so a script can run
+            // `screencapture -l` and get the whole window including its title bar buttons.
+            if let n = target?.windowNumber { try? "\(n)".write(toFile: path + ".id", atomically: true, encoding: .utf8) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { exit(0) }
         }
     }
 

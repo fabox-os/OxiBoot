@@ -16,7 +16,14 @@ jobs:
           app=dist/OxiBoot.app/Contents/MacOS/OxiBoot
           shot() { # name, then VAR=value pairs
             name=$1; shift
-            env "$@" OXIBOOT_SHOT="$PWD/shots/$name.png" "$app" || echo "no screenshot for $name"
+            env "$@" OXIBOOT_SHOT="$PWD/shots/$name.png" "$app" &
+            pid=$!
+            for i in $(seq 1 30); do [ -f "shots/$name.png.id" ] && break; sleep 1; done
+            id=$(cat "shots/$name.png.id" 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              screencapture -x -o -l "$id" "shots/$name-window.png" || echo "window capture failed for $name"
+            fi
+            wait $pid || true
           }
           shot main LANGUAGE=en OXIBOOT_SHOW_INTERNAL=1
           shot japanese LANGUAGE=ja OXIBOOT_SHOW_INTERNAL=1
