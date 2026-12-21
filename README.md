@@ -23,6 +23,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives"></a>
+</p>
+
+<p align="center">
   <a href="https://fabox-os.github.io/OxiBoot/">Website</a> &bull;
   <a href="https://github.com/fabox-os/OxiBoot/releases/latest">Download</a> &bull;
   <a href="#what-it-does">Features</a> &bull;
