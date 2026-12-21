@@ -2,6 +2,7 @@
 # Builds OxiBoot.app (SwiftUI front-end + Rust core) and OxiBoot-<version>-macos.dmg/.zip.
 # Run on macOS with Xcode command line tools and Rust (rustup) installed.
 set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=13.0
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
