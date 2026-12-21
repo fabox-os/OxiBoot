@@ -121,7 +121,7 @@ pub fn lookup(code: &str, k: K) -> &'static str {
 
 fn en(k: K) -> &'static str {
     match k {
-        K::Tagline => "Make bootable drives on Linux",
+        K::Tagline => "Make bootable drives",
         K::DriveOne => "{n} drive",
         K::DriveMany => "{n} drives",
         K::Busy => "BUSY",
@@ -185,7 +185,7 @@ fn en(k: K) -> &'static str {
 
 fn pt(k: K) -> &'static str {
     match k {
-        K::Tagline => "Crie unidades inicializáveis no Linux",
+        K::Tagline => "Crie unidades inicializáveis",
         K::DriveOne => "{n} unidade",
         K::DriveMany => "{n} unidades",
         K::Busy => "OCUPADO",
@@ -249,7 +249,7 @@ fn pt(k: K) -> &'static str {
 
 fn es(k: K) -> &'static str {
     match k {
-        K::Tagline => "Crea unidades de arranque en Linux",
+        K::Tagline => "Crea unidades de arranque",
         K::DriveOne => "{n} unidad",
         K::DriveMany => "{n} unidades",
         K::Busy => "OCUPADO",
@@ -313,7 +313,7 @@ fn es(k: K) -> &'static str {
 
 fn fr(k: K) -> &'static str {
     match k {
-        K::Tagline => "Créez des clés bootables sous Linux",
+        K::Tagline => "Créez des clés bootables",
         K::DriveOne => "{n} lecteur",
         K::DriveMany => "{n} lecteurs",
         K::Busy => "OCCUPÉ",
@@ -377,7 +377,7 @@ fn fr(k: K) -> &'static str {
 
 fn uk(k: K) -> &'static str {
     match k {
-        K::Tagline => "Створюйте завантажувальні накопичувачі в Linux",
+        K::Tagline => "Створюйте завантажувальні накопичувачі",
         K::DriveOne => "{n} накопичувач",
         K::DriveMany => "Накопичувачів: {n}",
         K::Busy => "ЗАЙНЯТО",
@@ -441,7 +441,7 @@ fn uk(k: K) -> &'static str {
 
 fn no(k: K) -> &'static str {
     match k {
-        K::Tagline => "Lag oppstartbare disker på Linux",
+        K::Tagline => "Lag oppstartbare disker",
         K::DriveOne => "{n} stasjon",
         K::DriveMany => "{n} stasjoner",
         K::Busy => "OPPTATT",
@@ -505,7 +505,7 @@ fn no(k: K) -> &'static str {
 
 fn nl(k: K) -> &'static str {
     match k {
-        K::Tagline => "Maak opstartbare schijven op Linux",
+        K::Tagline => "Maak opstartbare schijven",
         K::DriveOne => "{n} station",
         K::DriveMany => "{n} stations",
         K::Busy => "BEZIG",
@@ -569,7 +569,7 @@ fn nl(k: K) -> &'static str {
 
 fn zh(k: K) -> &'static str {
     match k {
-        K::Tagline => "在 Linux 上制作启动盘",
+        K::Tagline => "制作启动盘",
         K::DriveOne => "{n} 个驱动器",
         K::DriveMany => "{n} 个驱动器",
         K::Busy => "忙碌",
@@ -633,7 +633,7 @@ fn zh(k: K) -> &'static str {
 
 fn ja(k: K) -> &'static str {
     match k {
-        K::Tagline => "Linux で起動可能なドライブを作成",
+        K::Tagline => "起動可能なドライブを作成",
         K::DriveOne => "{n} 台のドライブ",
         K::DriveMany => "{n} 台のドライブ",
         K::Busy => "処理中",
@@ -697,7 +697,7 @@ fn ja(k: K) -> &'static str {
 
 fn ko(k: K) -> &'static str {
     match k {
-        K::Tagline => "Linux에서 부팅 가능한 드라이브 만들기",
+        K::Tagline => "부팅 가능한 드라이브 만들기",
         K::DriveOne => "드라이브 {n}개",
         K::DriveMany => "드라이브 {n}개",
         K::Busy => "사용 중",
@@ -761,7 +761,7 @@ fn ko(k: K) -> &'static str {
 
 fn de(k: K) -> &'static str {
     match k {
-        K::Tagline => "Bootfähige Laufwerke unter Linux erstellen",
+        K::Tagline => "Bootfähige Laufwerke erstellen",
         K::DriveOne => "{n} Laufwerk",
         K::DriveMany => "{n} Laufwerke",
         K::Busy => "BESCHÄFTIGT",
@@ -825,7 +825,7 @@ fn de(k: K) -> &'static str {
 
 fn it(k: K) -> &'static str {
     match k {
-        K::Tagline => "Crea unità avviabili su Linux",
+        K::Tagline => "Crea unità avviabili",
         K::DriveOne => "{n} unità",
         K::DriveMany => "{n} unità",
         K::Busy => "OCCUPATO",
@@ -889,7 +889,7 @@ fn it(k: K) -> &'static str {
 
 fn ru(k: K) -> &'static str {
     match k {
-        K::Tagline => "Создавайте загрузочные накопители в Linux",
+        K::Tagline => "Создавайте загрузочные накопители",
         K::DriveOne => "{n} накопитель",
         K::DriveMany => "Накопителей: {n}",
         K::Busy => "ЗАНЯТО",
@@ -953,7 +953,7 @@ fn ru(k: K) -> &'static str {
 
 fn pl(k: K) -> &'static str {
     match k {
-        K::Tagline => "Twórz startowe nośniki w systemie Linux",
+        K::Tagline => "Twórz startowe nośniki",
         K::DriveOne => "{n} dysk",
         K::DriveMany => "Dyski: {n}",
         K::Busy => "ZAJĘTY",
@@ -1017,7 +1017,7 @@ fn pl(k: K) -> &'static str {
 
 fn tr(k: K) -> &'static str {
     match k {
-        K::Tagline => "Linux'ta önyüklenebilir sürücüler oluşturun",
+        K::Tagline => "Önyüklenebilir sürücüler oluşturun",
         K::DriveOne => "{n} sürücü",
         K::DriveMany => "{n} sürücü",
         K::Busy => "MEŞGUL",
@@ -1081,7 +1081,7 @@ fn tr(k: K) -> &'static str {
 
 fn sv(k: K) -> &'static str {
     match k {
-        K::Tagline => "Skapa startbara enheter i Linux",
+        K::Tagline => "Skapa startbara enheter",
         K::DriveOne => "{n} enhet",
         K::DriveMany => "{n} enheter",
         K::Busy => "UPPTAGEN",
@@ -1145,7 +1145,7 @@ fn sv(k: K) -> &'static str {
 
 fn da(k: K) -> &'static str {
     match k {
-        K::Tagline => "Lav startbare drev på Linux",
+        K::Tagline => "Lav startbare drev",
         K::DriveOne => "{n} drev",
         K::DriveMany => "{n} drev",
         K::Busy => "OPTAGET",
@@ -1209,7 +1209,7 @@ fn da(k: K) -> &'static str {
 
 fn fi(k: K) -> &'static str {
     match k {
-        K::Tagline => "Luo käynnistettäviä asemia Linuxissa",
+        K::Tagline => "Luo käynnistettäviä asemia",
         K::DriveOne => "{n} asema",
         K::DriveMany => "{n} asemaa",
         K::Busy => "KÄYTÖSSÄ",
@@ -1273,7 +1273,7 @@ fn fi(k: K) -> &'static str {
 
 fn cs(k: K) -> &'static str {
     match k {
-        K::Tagline => "Vytvářejte spouštěcí disky v Linuxu",
+        K::Tagline => "Vytvářejte spouštěcí disky",
         K::DriveOne => "{n} jednotka",
         K::DriveMany => "Jednotek: {n}",
         K::Busy => "OBSAZENO",
@@ -1337,7 +1337,7 @@ fn cs(k: K) -> &'static str {
 
 fn ro(k: K) -> &'static str {
     match k {
-        K::Tagline => "Creează unități bootabile în Linux",
+        K::Tagline => "Creează unități bootabile",
         K::DriveOne => "{n} unitate",
         K::DriveMany => "{n} unități",
         K::Busy => "OCUPAT",
@@ -1401,7 +1401,7 @@ fn ro(k: K) -> &'static str {
 
 fn hu(k: K) -> &'static str {
     match k {
-        K::Tagline => "Indítható meghajtók készítése Linuxon",
+        K::Tagline => "Indítható meghajtók készítése",
         K::DriveOne => "{n} meghajtó",
         K::DriveMany => "{n} meghajtó",
         K::Busy => "FOGLALT",
@@ -1465,7 +1465,7 @@ fn hu(k: K) -> &'static str {
 
 fn el(k: K) -> &'static str {
     match k {
-        K::Tagline => "Δημιουργήστε εκκινήσιμες μονάδες στο Linux",
+        K::Tagline => "Δημιουργήστε εκκινήσιμες μονάδες",
         K::DriveOne => "{n} μονάδα",
         K::DriveMany => "{n} μονάδες",
         K::Busy => "ΑΠΑΣΧΟΛΗΜΕΝΟ",
@@ -1529,7 +1529,7 @@ fn el(k: K) -> &'static str {
 
 fn id(k: K) -> &'static str {
     match k {
-        K::Tagline => "Buat drive yang dapat di-boot di Linux",
+        K::Tagline => "Buat drive yang dapat di-boot",
         K::DriveOne => "{n} drive",
         K::DriveMany => "{n} drive",
         K::Busy => "SIBUK",
@@ -1593,7 +1593,7 @@ fn id(k: K) -> &'static str {
 
 fn vi(k: K) -> &'static str {
     match k {
-        K::Tagline => "Tạo ổ đĩa khởi động trên Linux",
+        K::Tagline => "Tạo ổ đĩa khởi động",
         K::DriveOne => "{n} ổ đĩa",
         K::DriveMany => "{n} ổ đĩa",
         K::Busy => "BẬN",

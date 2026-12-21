@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OxiBoot — create bootable USB drives on Linux</title>
-<meta name="description" content="OxiBoot is a fast, native Linux app that writes and verifies ISO and IMG images, formats drives and tests for fake flash. Written in Rust. 24 languages. Free and open source, GPL-3.0.">
+<title>OxiBoot — create bootable USB drives on Linux, macOS and Windows</title>
+<meta name="description" content="OxiBoot is a fast, native app for Linux, macOS and Windows that writes and verifies ISO and IMG images, formats drives and tests for fake flash. Written in Rust. 24 languages. Free and open source, GPL-3.0.">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
 :root{--bg:#0a0e1a;--panel:#121a2d;--panel2:#18213a;--line:#2c3655;--text:#ecf0f8;--dim:#a3aec4;--accent:#f0741e;--accent2:#ff923a;--accent-lo:#d95a0c;--green:#4cd17a}
@@ -49,6 +49,7 @@ h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px;letter-spacing:-.02em}
 .dc{display:flex;flex-direction:column;gap:12px}.dc .row{display:flex;gap:10px;flex-wrap:wrap}
 code{background:#0f1526;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:14px}
 pre{background:#0d1222;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:13px;margin:0;color:#ffd9bd}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;border:1px solid var(--line)}.tag.ok{color:var(--green);border-color:#25613e;background:#10261a}.tag.soon{color:var(--accent2);border-color:#5a3a20;background:#1f150d}
 .warn{max-width:760px;margin:26px auto 0;padding:14px 18px;border:1px solid #4a3320;background:#1a130e;border-radius:10px;color:#f0d3b0;text-align:left;font-size:14px}
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:13px}
 footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.flinks{display:flex;gap:22px}.flinks a:hover{color:var(--text)}.fine{margin-top:22px!important;font-size:12px;opacity:.8}
@@ -67,13 +68,13 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 <header class="hero" id="top"><div class="wrap">
   <img class="hero-logo" src="logo.png" alt="OxiBoot logo"><br><br>
   <div class="badge"><b>v0.1.0</b> Out now · Open source · GPL-3.0</div>
-  <h1>Boot anything.<span>Right from Linux.</span></h1>
-  <p class="lead">OxiBoot is a <b>native bootable-USB creator for Linux</b> written in Rust. Write an ISO or IMG, verify every byte, format a drive, and catch fake flash before it eats your data. No Electron. No bloat.</p>
+  <h1>Boot anything.<span>On every desktop.</span></h1>
+  <p class="lead">OxiBoot is a <b>native bootable-USB creator for Linux, macOS and Windows</b> written in Rust. Available for Linux today; macOS and Windows are on the way. Write an ISO or IMG, verify every byte, format a drive, and catch fake flash before it eats your data. No Electron. No bloat.</p>
   <div class="cta">
     <a class="btn p" href="https://github.com/fabox-os/OxiBoot/releases/latest">⬇ Download OxiBoot</a>
     <a class="btn" href="https://github.com/fabox-os/OxiBoot">★ View on GitHub</a>
   </div>
-  <div class="chips"><span>AppImage, .deb, .rpm &amp; tar.gz</span><span>Pure Rust</span><span>24 languages</span><span>Free &amp; open source</span></div>
+  <div class="chips"><span>Linux · macOS · Windows</span><span>AppImage, .deb, .rpm &amp; tar.gz</span><span>Pure Rust</span><span>24 languages</span><span>Free &amp; open source</span></div>
   <div class="shot"><img src="screenshots/main.webp" alt="OxiBoot main window: target drive, source image and options"></div>
 </div></header>
 
@@ -124,7 +125,7 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 
 <section id="status"><div class="wrap">
   <h2>Honest status</h2>
-  <p class="sub">OxiBoot is a young project and Linux only. It covers the core job well; some advanced options are not there yet: Windows ISO extraction, Windows To Go, UEFI:NTFS, DOS images, Syslinux and GRUB installation for non-hybrid ISOs, VHD images, persistent partitions and SMART data. Packages are x86-64 only.</p>
+  <p class="sub">OxiBoot is a young project. The Linux version is available and covers the core job well. The macOS and Windows versions are still in development and are not released yet; some advanced options are not there yet: Windows ISO extraction, Windows To Go, UEFI:NTFS, DOS images, Syslinux and GRUB installation for non-hybrid ISOs, VHD images, persistent partitions and SMART data. Packages are x86-64 only.</p>
   <a class="btn" href="https://github.com/fabox-os/OxiBoot/blob/main/CHANGELOG.md">Read the changelog</a>
   <a class="btn" href="https://github.com/fabox-os/OxiBoot/issues">Report an issue</a>
 </div></section>
@@ -132,7 +133,12 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 <section id="download"><div class="wrap" style="text-align:center">
   <p style="color:var(--accent);letter-spacing:.2em;font-size:12px;margin:0">DOWNLOAD</p>
   <h2 style="font-size:clamp(34px,5vw,52px)">Get OxiBoot.</h2>
-  <p class="sub" style="margin:0 auto 36px">Prebuilt packages for Linux (x86-64). Free and open source under the GPL.</p>
+  <p class="sub" style="margin:0 auto 36px">OxiBoot is for Linux, macOS and Windows. Linux packages (x86-64) are available now; macOS and Windows are coming. Free and open source under the GPL.</p>
+  <div class="dl" style="text-align:left;margin-bottom:14px">
+    <div class="card dc"><h3>Linux <span class="tag ok">Available</span></h3><p>x86-64. Pick a package below.</p></div>
+    <div class="card dc"><h3>macOS <span class="tag soon">Coming soon</span></h3><p>In development. Apple Silicon and Intel.</p></div>
+    <div class="card dc"><h3>Windows <span class="tag soon">Coming soon</span></h3><p>In development. Windows 10 and 11, x86-64.</p></div>
+  </div>
   <div class="dl" style="text-align:left">
     <div class="card dc"><h3>AppImage</h3><p>Runs on most distributions with no installation.</p>
       <div class="row"><a class="btn p" href="https://github.com/fabox-os/OxiBoot/releases/latest">Download AppImage</a></div>

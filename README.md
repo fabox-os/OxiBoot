@@ -1,6 +1,6 @@
 # OxiBoot
 
-**Create bootable USB drives on Linux.** OxiBoot writes disk images to a USB stick or SD card,
+**Create bootable USB drives on Linux, macOS and Windows.** OxiBoot writes disk images to a USB stick or SD card,
 formats drives, and checks them for fake or failing flash. It is a native desktop app written in
 Rust with [egui](https://github.com/emilk/egui), with a dark navy and orange interface and a
 language picker (24 languages, detected from your system).
@@ -23,7 +23,20 @@ language picker (24 languages, detected from your system).
   Ελληνικά, Bahasa Indonesia and Tiếng Việt. It follows your OS language by default; change it under
   the gear (Settings) button.
 
-## Install and run
+## Platforms
+
+| Platform | Status |
+|---|---|
+| Linux (x86-64) | Available now: AppImage, `.deb`, `.rpm` and `.tar.gz` |
+| macOS | In development, not released yet |
+| Windows | In development, not released yet |
+
+OxiBoot is a cross-platform project. The interface, the image handling, checksums and the 24
+languages are shared by all three systems. Each system needs its own drive detection and
+disk-writing code, and that work is under way for macOS and Windows. Until a macOS or Windows
+build is released, use the Linux version.
+
+## Install and run (Linux)
 
 Requires `polkit` (for `pkexec`), `util-linux`, and the tools for the file systems you format
 (`dosfstools`, `exfatprogs`, `ntfs-3g`, `e2fsprogs`, `btrfs-progs`).
@@ -60,7 +73,7 @@ The app asks for your password through `pkexec` only when it needs to write to a
 
 ## Not included
 
-Linux only. Things that depend on Windows, or are not done yet: Windows ISO extraction/WIM,
+Things that are not done yet: macOS and Windows builds (in development), and these Rufus-style extras: Windows ISO extraction/WIM,
 Windows To Go, Windows 11 bypass options, UEFI:NTFS, DOS/FreeDOS, Syslinux/GRUB installation for
 non-hybrid ISOs, VHD/FFU, persistence partitions, SMART, ISO download and update checks.
 

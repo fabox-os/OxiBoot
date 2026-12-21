@@ -4,6 +4,13 @@ All notable changes to OxiBoot are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Planned
+- macOS and Windows versions of OxiBoot (in development). Each system needs its own drive
+  detection, privilege handling and disk-writing code; the interface and the image, checksum and
+  language code are shared.
+
 ## [0.1.0] - 2026-12-21
 
 First public release.
