@@ -67,7 +67,9 @@ struct ContentView: View {
     private func scheduleSnapshotIfRequested() {
         guard let path = ProcessInfo.processInfo.environment["OXIBOOT_SHOT"] else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-            guard let view = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil })?.contentView,
+            // A sheet (for example Settings) is a window of its own: capture it when one is open.
+            let main = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil })
+            guard let view = (main?.attachedSheet ?? main)?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(2) }
             view.cacheDisplay(in: view.bounds, to: rep)
             if let data = rep.representation(using: .png, properties: [:]) {
@@ -128,7 +130,7 @@ struct TargetCard: View {
                 StepTitle(number: 1, title: m.t("TargetDrive"), hint: m.t("TargetHint"))
                 HStack(spacing: 10) {
                     Picker("", selection: Binding(get: { m.selected ?? "" }, set: { m.selected = $0.isEmpty ? nil : $0 })) {
-                        if m.drives.isEmpty { Text(m.t("NoDrive")).tag("") }
+                        if m.selected == nil || m.drives.isEmpty { Text(m.t("NoDrive")).tag("") }
                         ForEach(m.drives) { d in
                             Text(d.system ? "⚠ \(d.title) (\(m.t("SystemDisk")))" : d.title).tag(d.path)
                         }
@@ -313,7 +315,7 @@ struct BottomBar: View {
                     Button(m.t("Cancel")) { m.cancel() }
                         .buttonStyle(OxiButtonStyle(kind: .primary)).keyboardShortcut(".")
                 } else {
-                    Button { m.requestTest() } label: { Label(m.t("DriveTest"), systemImage: "gauge") }
+                    Button { m.requestTest() } label: { Label(m.t("DriveTest"), systemImage: "speedometer") }
                         .buttonStyle(OxiButtonStyle(kind: .plain)).disabled(!m.canTest).help(m.t("DriveTestTip"))
                     Button { m.requestStart() } label: { Label(m.t("Start"), systemImage: "play") }
                         .buttonStyle(OxiButtonStyle(kind: .primary)).disabled(!m.canStart)
