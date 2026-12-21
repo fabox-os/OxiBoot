@@ -6,10 +6,20 @@ All notable changes to OxiBoot are listed here. The format follows
 
 ## [Unreleased]
 
-### Planned
-- macOS and Windows versions of OxiBoot (in development). Each system needs its own drive
-  detection, privilege handling and disk-writing code; the interface and the image, checksum and
-  language code are shared.
+### Added
+- **macOS preview** (experimental): a native SwiftUI app over the shared Rust core, as a universal
+  (Apple Silicon and Intel) `.dmg` and `.zip`. Drive detection through `diskutil`, raw writes to
+  `/dev/rdiskN`, the system password dialog for admin rights, drag and drop of images, a menu bar,
+  Dock progress, a finished-notification and sleep prevention during writes. Formats FAT32 and
+  exFAT. Not yet tried with real drives; ad-hoc signed, not notarized.
+- **Windows preview** (experimental): the egui app with a Windows backend: PowerShell-based drive
+  detection, UAC prompt, sector-aligned raw writes. Portable `.zip` (x86-64). Formats FAT32, exFAT
+  and NTFS. Not yet tried with real drives; not code-signed.
+
+### Changed
+- The Rust code is now a core library plus the egui front-end.
+- Always uses the dark theme, even when the system theme is light.
+- liblzma is bundled, so Linux packages no longer depend on the system library.
 
 ## [0.1.0] - 2026-12-21
 

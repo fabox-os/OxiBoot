@@ -28,13 +28,21 @@ language picker (24 languages, detected from your system).
 | Platform | Status |
 |---|---|
 | Linux (x86-64) | Available now: AppImage, `.deb`, `.rpm` and `.tar.gz` |
-| macOS | In development, not released yet |
-| Windows | In development, not released yet |
+| macOS (Apple Silicon and Intel) | **Experimental preview**: native SwiftUI app, `.dmg` and `.zip` in the [releases](https://github.com/fabox-os/OxiBoot/releases) |
+| Windows 10 and 11 (x86-64) | **Experimental preview**: portable `.zip` with `oxiboot.exe` in the [releases](https://github.com/fabox-os/OxiBoot/releases) |
 
-OxiBoot is a cross-platform project. The interface, the image handling, checksums and the 24
-languages are shared by all three systems. Each system needs its own drive detection and
-disk-writing code, and that work is under way for macOS and Windows. Until a macOS or Windows
-build is released, use the Linux version.
+OxiBoot is a cross-platform project built around a shared Rust core: drive handling, image
+writing and verifying, checksums and the 24 languages. Linux and Windows use an egui window; macOS
+uses a native SwiftUI window on the same core.
+
+The **macOS preview** has been built and its tests pass on a Mac, but it has not been tried with
+real drives yet, and it is only ad-hoc signed (right-click the app, then Open, the first time).
+Test with a spare USB stick.
+
+The **Windows preview** is the egui app with a Windows drive backend (PowerShell disk discovery, UAC
+prompt, sector-aligned raw writes). It runs and draws correctly (checked under Wine) but has not
+been tried with real drives either, and the `.exe` is not code-signed, so SmartScreen will warn.
+It formats FAT32, exFAT and NTFS.
 
 ## Install and run (Linux)
 
