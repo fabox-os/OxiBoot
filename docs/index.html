@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OxiBoot — create bootable USB drives on Linux, macOS and Windows</title>
 <meta name="description" content="OxiBoot is a fast, native app for Linux, macOS and Windows that writes and verifies ISO and IMG images, formats drives and tests for fake flash. Written in Rust. 24 languages. Free and open source, GPL-3.0.">
-<link rel="icon" type="image/png" href="favicon.png?v=5">
+<link rel="icon" type="image/png" href="favicon.png?v=6">
 <style>
 :root{--bg:#0a0e1a;--panel:#121a2d;--panel2:#18213a;--line:#2c3655;--text:#ecf0f8;--dim:#a3aec4;--accent:#f0741e;--accent2:#ff923a;--accent-lo:#d95a0c;--green:#4cd17a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -58,7 +58,7 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="logo" href="#top"><img src="favicon.png?v=5" alt="" width="28" height="28"><span>Oxi<b>Boot</b></span></a>
+  <a class="logo" href="#top"><img src="favicon.png?v=6" alt="" width="28" height="28"><span>Oxi<b>Boot</b></span></a>
   <a class="l" href="#features">Features</a><a class="l" href="#screens">Screenshots</a>
   <a class="l" href="#languages">Languages</a><a class="l" href="#safety">Safety</a><a class="l" href="#status">Status</a>
   <a class="l" href="https://github.com/fabox-os/OxiBoot">GitHub</a>
@@ -66,7 +66,7 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
-  <img class="hero-logo" src="logo.png?v=5" alt="OxiBoot logo"><br><br>
+  <img class="hero-logo" src="logo.png?v=6" alt="OxiBoot logo"><br><br>
   <div class="badge"><b>v0.1.0</b> Out now · Open source · GPL-3.0</div>
   <h1>Boot anything.<span>On every desktop.</span></h1>
   <p class="lead">OxiBoot is a <b>native bootable-USB creator for Linux, macOS and Windows</b> written in Rust. Download it for Linux, macOS and Windows. Write an ISO or IMG, verify every byte, format a drive, and catch fake flash before it eats your data. No Electron. No bloat.</p>
@@ -75,7 +75,7 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
     <a class="btn" href="https://github.com/fabox-os/OxiBoot">★ View on GitHub</a>
   </div>
   <div class="chips"><span>Linux · macOS · Windows</span><span>AppImage, .deb, .rpm &amp; tar.gz</span><span>Pure Rust</span><span>24 languages</span><span>Free &amp; open source</span></div>
-  <div class="shot"><img src="screenshots/linux.webp?v=5" alt="OxiBoot main window on Linux: target drive, source image and options"></div>
+  <div class="shot"><img src="screenshots/linux.webp?v=6" alt="OxiBoot main window on Linux: target drive, source image and options"></div>
 </div></header>
 
 <section id="features"><div class="wrap">
@@ -98,9 +98,9 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
   <h2>See it</h2>
   <p class="sub">The same three steps on every system: pick the drive, pick the image, choose the options, then press Start.</p>
   <div class="three">
-    <div><img src="screenshots/linux.webp?v=5" alt="OxiBoot on Linux"><p class="cap">Linux</p></div>
-    <div><img src="screenshots/macos.webp?v=5" alt="OxiBoot on macOS"><p class="cap">macOS (preview)</p></div>
-    <div><img src="screenshots/windows.webp?v=5" alt="OxiBoot on Windows"><p class="cap">Windows (preview)</p></div>
+    <div><img src="screenshots/linux.webp?v=6" alt="OxiBoot on Linux"><p class="cap">Linux</p></div>
+    <div><img src="screenshots/macos.webp?v=6" alt="OxiBoot on macOS"><p class="cap">macOS</p></div>
+    <div><img src="screenshots/windows.webp?v=6" alt="OxiBoot on Windows"><p class="cap">Windows</p></div>
   </div>
 </div></section>
 
@@ -124,7 +124,7 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 
 <section id="status"><div class="wrap">
   <h2>Honest status</h2>
-  <p class="sub">OxiBoot is a young project. The Linux version covers the core job well, and the macOS and Windows versions are released as experimental previews that have not been tried with real drives yet. Some advanced options are not there yet: Windows ISO extraction, Windows To Go, UEFI:NTFS, DOS images, Syslinux and GRUB installation for non-hybrid ISOs, VHD images, persistent partitions and SMART data. Packages are x86-64 only.</p>
+  <p class="sub">OxiBoot is a young project. The Linux version covers the core job well, and the macOS and Windows versions are new: they build and pass their tests, but have not been tried with many real drives yet. Some advanced options are not there yet: Windows ISO extraction, Windows To Go, UEFI:NTFS, DOS images, Syslinux and GRUB installation for non-hybrid ISOs, VHD images, persistent partitions and SMART data. Packages are x86-64 only.</p>
   <a class="btn" href="https://github.com/fabox-os/OxiBoot/blob/main/CHANGELOG.md">Read the changelog</a>
   <a class="btn" href="https://github.com/fabox-os/OxiBoot/issues">Report an issue</a>
 </div></section>
@@ -132,18 +132,18 @@ footer p{margin:6px 0;max-width:780px}.frow{display:flex;justify-content:space-b
 <section id="download"><div class="wrap" style="text-align:center">
   <p style="color:var(--accent);letter-spacing:.2em;font-size:12px;margin:0">DOWNLOAD</p>
   <h2 style="font-size:clamp(34px,5vw,52px)">Get OxiBoot.</h2>
-  <p class="sub" style="margin:0 auto 36px">OxiBoot is for Linux, macOS and Windows. Linux packages (x86-64) are available now, macOS and Windows are experimental previews. Free and open source under the GPL.</p>
+  <p class="sub" style="margin:0 auto 36px">OxiBoot is for Linux, macOS and Windows. It is available now for all three, with packages for each. Free and open source under the GPL.</p>
   <div class="dl" style="text-align:left;margin-bottom:14px">
     <div class="card dc"><h3>Linux <span class="tag ok">Available</span></h3><p>x86-64. Pick a package below.</p></div>
-    <div class="card dc"><h3>macOS <span class="tag soon">Preview</span></h3><p>Apple Silicon and Intel. Experimental: not yet tried with real drives.</p></div>
-    <div class="card dc"><h3>Windows <span class="tag soon">Preview</span></h3><p>Windows 10 and 11, x86-64. Experimental: not yet tried with real drives.</p></div>
+    <div class="card dc"><h3>macOS <span class="tag ok">Available</span></h3><p>Apple Silicon and Intel, macOS 13 or later.</p></div>
+    <div class="card dc"><h3>Windows <span class="tag ok">Available</span></h3><p>Windows 10 and 11, x86-64.</p></div>
   </div>
   <div class="dl" style="text-align:left;margin-bottom:14px">
-    <div class="card dc"><h3>macOS (preview)</h3><p>A native SwiftUI app, universal for Apple Silicon and Intel (macOS 13 or later). Ad-hoc signed: the first time, right-click the app and choose Open.</p>
+    <div class="card dc"><h3>macOS</h3><p>A native SwiftUI app, universal for Apple Silicon and Intel (macOS 13 or later). Ad-hoc signed: the first time, right-click the app and choose Open.</p>
       <div class="row"><a class="btn p" href="https://github.com/fabox-os/OxiBoot/releases/latest">Download .dmg</a><a class="btn" href="https://github.com/fabox-os/OxiBoot/releases/latest">.zip</a></div>
       <pre>Drag OxiBoot to Applications,
 then right-click &gt; Open</pre></div>
-    <div class="card dc"><h3>Windows (preview)</h3><p>A portable .zip: unzip and run oxiboot.exe. Windows asks for administrator permission when you write a drive. Not code-signed, so SmartScreen warns: choose More info, then Run anyway.</p>
+    <div class="card dc"><h3>Windows</h3><p>A portable .zip: unzip and run oxiboot.exe. Windows asks for administrator permission when you write a drive. Not code-signed, so SmartScreen warns: choose More info, then Run anyway.</p>
       <div class="row"><a class="btn p" href="https://github.com/fabox-os/OxiBoot/releases/latest">Download .zip</a></div>
       <pre>oxiboot-0.1.0-windows-x86_64.zip</pre></div>
   </div>
@@ -162,7 +162,7 @@ $ ./OxiBoot-*.AppImage</pre></div>
       <div class="row"><a class="btn p" href="https://github.com/fabox-os/OxiBoot/releases/latest">Download tar.gz</a><a class="btn" href="https://github.com/fabox-os/OxiBoot#install-and-run">Build from source →</a></div>
       <pre>$ cargo run --release</pre></div>
   </div>
-  <div class="warn">The macOS and Windows versions are experimental previews and have not been tried with real drives yet: test with a spare USB stick and keep backups. OxiBoot on Linux needs <code>polkit</code> and <code>util-linux</code>. To format drives, also install <code>dosfstools</code>, <code>exfatprogs</code>, <code>ntfs-3g</code>, <code>e2fsprogs</code> or <code>btrfs-progs</code>, depending on the file system you use. Writing a drive erases it: double-check the target.</div>
+  <div class="warn">The macOS and Windows versions are new and have not been tried with many real drives yet: test with a spare USB stick and keep backups. OxiBoot on Linux needs <code>polkit</code> and <code>util-linux</code>. To format drives, also install <code>dosfstools</code>, <code>exfatprogs</code>, <code>ntfs-3g</code>, <code>e2fsprogs</code> or <code>btrfs-progs</code>, depending on the file system you use. Writing a drive erases it: double-check the target.</div>
 </div></section>
 
 <section><div class="wrap" style="text-align:center">
@@ -178,7 +178,7 @@ $ ./OxiBoot-*.AppImage</pre></div>
 
 <footer><div class="wrap">
   <div class="frow">
-    <div><a class="logo" href="#top"><img src="favicon.png?v=5" alt="" width="28" height="28"><span>Oxi<b>Boot</b></span></a>
+    <div><a class="logo" href="#top"><img src="favicon.png?v=6" alt="" width="28" height="28"><span>Oxi<b>Boot</b></span></a>
       <p>Free and open source software, GPL-3.0.</p></div>
     <div class="flinks"><a href="https://github.com/fabox-os/OxiBoot">GitHub</a><a href="https://github.com/fabox-os/OxiBoot/releases">Releases</a><a href="https://github.com/fabox-os/OxiBoot/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/fabox-os/OxiBoot/blob/main/LICENSE">Licence</a></div>
   </div>
