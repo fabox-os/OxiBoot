@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tuxus Boot
+GenericName=Bootable USB creator
+Comment=Create bootable USB drives and format drives
+Exec=tuxus-boot
+Icon=tuxus-boot
+Terminal=false
+Categories=Utility;System;
+Keywords=usb;iso;boot;format;flash;
+StartupWMClass=tuxus-boot
