@@ -9,17 +9,6 @@ language picker (24 languages, detected from your system).
   <img src="docs/screenshot.png" alt="Tuxus Boot main window" width="420">
 </p>
 
-## About the name
-
-Tuxus Boot started life as **Rufus for Linux**: a Rust port of the core of
-[Rufus](https://github.com/pbatard/rufus), the well-known Windows tool for making bootable USB
-drives. Rufus has no Linux version, so this project brings the same job to Linux users.
-
-It has since been renamed **Tuxus Boot** (formerly "Rufus for Linux" / `rufus-rs`) because it is its
-own application with its own interface, and it is not affiliated with or endorsed by the Rufus
-project or its author. Rufus is credited as the upstream inspiration, and because this code is
-derived from it, the license stays the same: GPL-3.0 (see `LICENSE`).
-
 ## What it does
 
 - **Write an image** (ISO, IMG, raw) to a drive, byte for byte. Compressed images
@@ -74,3 +63,7 @@ The app asks for your password through `pkexec` only when it needs to write to a
 Linux only. Things that depend on Windows, or are not done yet: Windows ISO extraction/WIM,
 Windows To Go, Windows 11 bypass options, UEFI:NTFS, DOS/FreeDOS, Syslinux/GRUB installation for
 non-hybrid ISOs, VHD/FFU, persistence partitions, SMART, ISO download and update checks.
+
+## License
+
+GPL-3.0, see `LICENSE`.
