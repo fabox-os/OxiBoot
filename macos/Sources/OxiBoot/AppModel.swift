@@ -63,6 +63,10 @@ final class AppModel: ObservableObject {
     private var queuedAfterTest: (() -> Void)?
 
     init() {
+        // Development aids used to take the website screenshots.
+        let env = ProcessInfo.processInfo.environment
+        showInternal = env["OXIBOOT_SHOW_INTERNAL"] != nil
+        showSettings = env["OXIBOOT_SHOW_SETTINGS"] != nil
         languages = Core.languages()
         languageChoice = Core.savedLanguage()
         loadStrings()

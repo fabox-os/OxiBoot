@@ -43,6 +43,7 @@ struct ContentView: View {
             }
             return true
         }
+        .onAppear { scheduleSnapshotIfRequested() }
         .task {
             // Poll for drives being plugged in or removed.
             while !Task.isCancelled {
@@ -60,6 +61,20 @@ struct ContentView: View {
         .sheet(isPresented: $m.showSettings) { SettingsView().environmentObject(m) }
         .sheet(isPresented: $m.showLog) { LogView().environmentObject(m) }
         .sheet(isPresented: $m.showHash) { HashView().environmentObject(m) }
+    }
+
+    /// `OXIBOOT_SHOT=/path.png` saves an image of the window after a moment and quits.
+    private func scheduleSnapshotIfRequested() {
+        guard let path = ProcessInfo.processInfo.environment["OXIBOOT_SHOT"] else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            guard let view = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil })?.contentView,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(2) }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            if let data = rep.representation(using: .png, properties: [:]) {
+                try? data.write(to: URL(fileURLWithPath: path))
+            }
+            exit(0)
+        }
     }
 
     private func about(_ job: PendingJob) -> String {

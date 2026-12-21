@@ -1,0 +1,29 @@
+name: macos-screenshots
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the app
+        run: macos/build-app.sh
+      - name: Take screenshots of the window
+        run: |
+          mkdir -p shots
+          app=dist/OxiBoot.app/Contents/MacOS/OxiBoot
+          shot() { # name, then VAR=value pairs
+            name=$1; shift
+            env "$@" OXIBOOT_SHOT="$PWD/shots/$name.png" "$app" || echo "no screenshot for $name"
+          }
+          shot main LANGUAGE=en OXIBOOT_SHOW_INTERNAL=1
+          shot japanese LANGUAGE=ja OXIBOOT_SHOW_INTERNAL=1
+          shot german LANGUAGE=de OXIBOOT_SHOW_INTERNAL=1
+          shot settings LANGUAGE=en OXIBOOT_SHOW_INTERNAL=1 OXIBOOT_SHOW_SETTINGS=1
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OxiBoot-macos-screenshots
+          path: shots/*.png
