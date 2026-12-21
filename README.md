@@ -6,7 +6,7 @@ Rust with [egui](https://github.com/emilk/egui), with a dark navy and orange int
 language picker (24 languages, detected from your system).
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="OxiBoot main window on Linux" width="420">
+  <img src="docs/screenshot-linux.png" alt="OxiBoot main window on Linux" width="420">
 </p>
 
 ## What it does
